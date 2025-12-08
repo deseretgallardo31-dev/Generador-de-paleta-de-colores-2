@@ -1,0 +1,33 @@
+
+services:
+  nextjs:
+    build: .
+    container_name: nextjs_paletas
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/paletas_db?schema=public
+      - NODE_ENV=development
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - postgres
+    command: sh -c "npx prisma generate && npm run dev"
+
+  postgres:
+    image: postgres:15
+    container_name: postgres_paletas
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=paletas_db
+    ports:
+      - "5432:5432"  # Opcional: exponer para herramientas externas
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # Si necesitas datos iniciales
+
+volumes:
+  postgres_data:
